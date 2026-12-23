@@ -1,0 +1,602 @@
+/* ================================
+   1. CSS Variables (:root)
+   ================================ */
+:root {
+  --bg-night-top: #07131e;
+  --bg-night-mid: #0d2436;
+  --bg-night-bottom: #123128;
+
+  --christmas-red: #d62828;
+  --christmas-red-dark: #9e1b1b;
+  --forest-green: #1b5e3a;
+  --forest-green-light: #2d8a56;
+  --gold: #f5c542;
+  --gold-light: #ffe382;
+  --snow-white: #f8fbff;
+
+  --card-bg: rgba(255, 255, 255, 0.12);
+  --card-border: rgba(245, 197, 66, 0.45);
+  --shadow-soft: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* ================================
+   2. Base Reset & Layout
+   ================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Poppins", sans-serif;
+  color: var(--snow-white);
+  background: radial-gradient(circle at top center, #1b3b52 0%, var(--bg-night-top) 48%, var(--bg-night-bottom) 100%);
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ================================
+   3. Background Effects (Stars, Snow, Confetti)
+   ================================ */
+.stars-container,
+.snow-container,
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stars-container {
+  z-index: 0;
+}
+
+.snow-container {
+  z-index: 2;
+}
+
+.confetti-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+}
+
+.star {
+  position: absolute;
+  background: var(--gold-light);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--gold-light);
+  animation: twinkle var(--duration, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  color: var(--snow-white);
+  font-size: var(--size, 1rem);
+  opacity: var(--opacity, 0.8);
+  user-select: none;
+  animation: snowfall var(--duration, 8s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-5vh) translateX(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(105vh) translateX(var(--drift, 30px)) rotate(360deg);
+  }
+}
+
+/* ================================
+   4. Glowing Christmas Lights
+   ================================ */
+.christmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  list-style: none;
+  padding: 0 10px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.christmas-lights::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #2b2b2b;
+  z-index: -1;
+}
+
+.light {
+  width: 12px;
+  height: 20px;
+  margin-top: 8px;
+  border-radius: 50% 50% 45% 45%;
+  animation: glowPulse 1.8s infinite alternate;
+}
+
+.light.red {
+  background: #ff4d4d;
+  box-shadow: 0 0 14px #ff4d4d;
+  animation-delay: 0s;
+}
+
+.light.gold {
+  background: var(--gold);
+  box-shadow: 0 0 14px var(--gold);
+  animation-delay: 0.45s;
+}
+
+.light.green {
+  background: #38e57d;
+  box-shadow: 0 0 14px #38e57d;
+  animation-delay: 0.9s;
+}
+
+.light.white {
+  background: #fff9db;
+  box-shadow: 0 0 14px #fff9db;
+  animation-delay: 1.35s;
+}
+
+@keyframes glowPulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* ================================
+   5. Music Toggle Button
+   ================================ */
+.music-btn {
+  position: fixed;
+  top: 42px;
+  right: 20px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(245, 197, 66, 0.5);
+  border-radius: 999px;
+  background: rgba(13, 36, 54, 0.78);
+  color: var(--snow-white);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.music-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(27, 94, 58, 0.85);
+  box-shadow: 0 0 18px rgba(245, 197, 66, 0.35);
+}
+
+/* ================================
+   6. Main Scene & Typography
+   ================================ */
+.scene {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 760px;
+  padding: 90px 20px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-header {
+  margin-bottom: 36px;
+}
+
+.main-title {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  color: var(--gold);
+  text-shadow: 0 4px 18px rgba(245, 197, 66, 0.45);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  color: #e6f2ff;
+  font-weight: 300;
+  transition: opacity 0.4s ease;
+}
+
+/* ================================
+   7. Interactive Gift Box
+   ================================ */
+.gift-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.gift-box {
+  position: relative;
+  width: 160px;
+  height: 150px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 0.3s ease;
+}
+
+.gift-box:hover {
+  transform: scale(1.06);
+}
+
+.gift-box:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 12px;
+  border-radius: 12px;
+}
+
+/* Continuous Wiggle Animation */
+.gift-box.wiggling {
+  animation: giftWiggle 2.2s ease-in-out infinite;
+}
+
+@keyframes giftWiggle {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  10% {
+    transform: rotate(-6deg) translateY(-4px);
+  }
+  20% {
+    transform: rotate(6deg) translateY(-6px);
+  }
+  30% {
+    transform: rotate(-5deg) translateY(-3px);
+  }
+  40% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+  50% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+.gift-glow {
+  position: absolute;
+  bottom: -14px;
+  width: 180px;
+  height: 36px;
+  background: radial-gradient(ellipse at center, rgba(245, 197, 66, 0.55), transparent 70%);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+/* Gift Body */
+.gift-body {
+  position: relative;
+  width: 140px;
+  height: 110px;
+  background: linear-gradient(145deg, var(--christmas-red), var(--christmas-red-dark));
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 -6px 12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.body-ribbon-vertical {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 100%;
+  background: linear-gradient(90deg, #d8a31f, var(--gold-light), #d8a31f);
+}
+
+.body-ribbon-horizontal {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, #d8a31f, var(--gold-light), #d8a31f);
+}
+
+/* Gift Lid */
+.gift-lid {
+  position: relative;
+  width: 158px;
+  height: 38px;
+  background: linear-gradient(145deg, #ef3636, var(--christmas-red-dark));
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+  transform-origin: left bottom;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.lid-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 100%;
+  background: linear-gradient(90deg, #d8a31f, var(--gold-light), #d8a31f);
+}
+
+/* Decorative Bow */
+.bow-left,
+.bow-right {
+  position: absolute;
+  top: -26px;
+  width: 38px;
+  height: 28px;
+  border: 7px solid var(--gold);
+  border-radius: 50% 50% 0 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.bow-left {
+  left: 42px;
+  transform: rotate(-18deg);
+}
+
+.bow-right {
+  right: 42px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(18deg);
+}
+
+.bow-center {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 20px;
+  background: var(--gold-light);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Open Lid Animation State */
+.gift-box.opened .gift-lid {
+  transform: translate(-25px, -85px) rotate(-52deg);
+  opacity: 0;
+}
+
+.gift-box.opened .gift-body {
+  transform: scale(0.92);
+  opacity: 0;
+  transition: transform 0.55s ease 0.2s, opacity 0.55s ease 0.2s;
+}
+
+/* ================================
+   8. Hidden Surprise Message Card
+   ================================ */
+.message-card {
+  width: 100%;
+  max-width: 600px;
+  padding: 36px 28px;
+  border-radius: 22px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft), 0 0 36px rgba(245, 197, 66, 0.18);
+  opacity: 0;
+  transform: translateY(35px) scale(0.92);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.card-sparkle {
+  font-size: 1.35rem;
+  letter-spacing: 8px;
+  margin-bottom: 10px;
+}
+
+.card-heading {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  color: var(--gold);
+  text-shadow: 0 3px 12px rgba(245, 197, 66, 0.35);
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.card-body p {
+  font-size: clamp(0.96rem, 2.5vw, 1.08rem);
+  line-height: 1.75;
+  color: var(--snow-white);
+  margin-bottom: 14px;
+}
+
+.card-closing {
+  font-weight: 600;
+  color: var(--gold-light);
+  font-size: clamp(1.05rem, 2.8vw, 1.2rem);
+  margin-top: 8px;
+}
+
+/* Replay Button */
+.replay-btn {
+  margin-top: 22px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold), #e09f1f);
+  color: #1c1a14;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(245, 197, 66, 0.3);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.replay-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 26px rgba(245, 197, 66, 0.5);
+  filter: brightness(1.06);
+}
+
+.replay-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ================================
+   9. Decorative Trees & Snow Hill
+   ================================ */
+.ground {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 130px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.snow-hill {
+  position: absolute;
+  bottom: -45px;
+  left: -10%;
+  width: 120%;
+  height: 105px;
+  background: radial-gradient(ellipse at center top, var(--snow-white) 0%, #d8e9f5 70%, #b7d2e6 100%);
+  border-radius: 50% 50% 0 0;
+}
+
+.tree {
+  position: absolute;
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-left {
+  left: 6%;
+  transform: scale(0.95);
+}
+
+.tree-right {
+  right: 6%;
+  transform: scale(1.1);
+}
+
+.tree-star {
+  color: var(--gold);
+  font-size: 1.4rem;
+  margin-bottom: -6px;
+  text-shadow: 0 0 12px var(--gold);
+  z-index: 2;
+}
+
+.tree-layer {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  margin-top: -16px;
+}
+
+.layer-1 {
+  border-width: 0 28px 36px 28px;
+  border-color: transparent transparent var(--forest-green-light) transparent;
+}
+
+.layer-2 {
+  border-width: 0 40px 44px 40px;
+  border-color: transparent transparent var(--forest-green) transparent;
+}
+
+.layer-3 {
+  border-width: 0 52px 52px 52px;
+  border-color: transparent transparent #14492d transparent;
+}
+
+.tree-trunk {
+  width: 18px;
+  height: 22px;
+  background: #5c3a21;
+  border-radius: 0 0 4px 4px;
+}
+
+/* ================================
+   10. Responsive Adjustments
+   ================================ */
+@media (max-width: 600px) {
+  .music-btn {
+    top: 38px;
+    right: 12px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .scene {
+    padding: 96px 16px 110px;
+  }
+
+  .message-card {
+    padding: 26px 18px;
+  }
+
+  .tree-left {
+    left: -14px;
+    transform: scale(0.7);
+  }
+
+  .tree-right {
+    right: -14px;
+    transform: scale(0.78);
+  }
+}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas, Darshana! 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Background Layers -->
+  <div id="stars-container" class="stars-container" aria-hidden="true"></div>
+  <div id="snow-container" class="snow-container" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Glowing Christmas Lights -->
+  <ul class="christmas-lights" aria-hidden="true">
+    <li class="light red"></li>
+    <li class="light gold"></li>
+    <li class="light green"></li>
+    <li class="light white"></li>
+    <li class="light red"></li>
+    <li class="light gold"></li>
+    <li class="light green"></li>
+    <li class="light white"></li>
+    <li class="light red"></li>
+    <li class="light gold"></li>
+    <li class="light green"></li>
+    <li class="light white"></li>
+  </ul>
+
+  <!-- Optional Music Toggle Button -->
+  <button id="music-toggle" class="music-btn" aria-label="Toggle Christmas music" title="Play/Mute Christmas Melody">
+    <span id="music-icon">🔇</span>
+    <span id="music-label">Play Music</span>
+  </button>
+
+  <!-- Main Content -->
+  <main class="scene">
+    <header class="hero-header">
+      <h1 class="main-title">A Little Christmas Surprise</h1>
+      <p id="instruction-text" class="subtitle">Tap the gift box to open your surprise, Darshanna! ✨</p>
+    </header>
+
+    <!-- Interactive Gift Box -->
+    <div id="gift-stage" class="gift-stage">
+      <button
+        id="gift-box"
+        class="gift-box wiggling"
+        aria-label="Open Christmas gift box"
+        type="button"
+      >
+        <div class="gift-lid">
+          <div class="bow-left"></div>
+          <div class="bow-right"></div>
+          <div class="bow-center"></div>
+          <div class="lid-ribbon"></div>
+        </div>
+        <div class="gift-body">
+          <div class="body-ribbon-vertical"></div>
+          <div class="body-ribbon-horizontal"></div>
+        </div>
+        <div class="gift-glow"></div>
+      </button>
+    </div>
+
+    <!-- Hidden Surprise Greeting Card -->
+    <section id="message-card" class="message-card" aria-live="polite" hidden>
+      <div class="card-sparkle" aria-hidden="true">✨ ⭐ ✨</div>
+      <h2 class="card-heading">Merry Christmas, Darshanna! 🎄❤️</h2>
+      <div class="card-body">
+        <p>May your Christmas be filled with happiness, beautiful memories, endless smiles, and magical moments.</p>
+        <p>You are a wonderful friend, and I hope this little surprise brings a big smile to your face.</p>
+        <p>Wishing you lots of love, laughter, success, and happiness.</p>
+        <p class="card-closing">Have a magical Christmas! 🎅🎁✨</p>
+      </div>
+      <button id="replay-btn" class="replay-btn" type="button">
+        🔄 Replay Surprise
+      </button>
+    </section>
+  </main>
+
+  <!-- Decorative Christmas Trees & Snowy Ground -->
+  <div class="ground" aria-hidden="true">
+    <div class="tree tree-left">
+      <div class="tree-star">★</div>
+      <div class="tree-layer layer-1"></div>
+      <div class="tree-layer layer-2"></div>
+      <div class="tree-layer layer-3"></div>
+      <div class="tree-trunk"></div>
+    </div>
+    <div class="tree tree-right">
+      <div class="tree-star">★</div>
+      <div class="tree-layer layer-1"></div>
+      <div class="tree-layer layer-2"></div>
+      <div class="tree-layer layer-3"></div>
+      <div class="tree-trunk"></div>
+    </div>
+    <div class="snow-hill"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
