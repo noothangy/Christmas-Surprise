@@ -11,10 +11,6 @@ const snowContainer = document.getElementById("snow-container");
 const confettiCanvas = document.getElementById("confetti-canvas");
 const ctx = confettiCanvas.getContext("2d");
 
-const musicToggleBtn = document.getElementById("music-toggle");
-const musicIcon = document.getElementById("music-icon");
-const musicLabel = document.getElementById("music-label");
-
 let isOpened = false;
 let confettiParticles = [];
 let animationFrameId = null;
@@ -136,6 +132,9 @@ function openGift() {
   if (isOpened) return;
   isOpened = true;
 
+  // Ensure music starts when clicking the gift box (fallback for browser autoplay rules)
+  startChristmasMusic();
+
   // Calculate center of gift box for confetti burst
   const rect = giftBox.getBoundingClientRect();
   const originX = rect.left + rect.width / 2;
@@ -179,7 +178,7 @@ giftBox.addEventListener("click", openGift);
 replayBtn.addEventListener("click", replaySurprise);
 
 // =========================================
-// 6. Optional Christmas Melody (Web Audio API)
+// 6. Default Auto-Playing Christmas Melody (Web Audio API)
 // =========================================
 let audioCtx = null;
 let musicPlaying = false;
@@ -222,7 +221,9 @@ function playMelodyLoop() {
   melodyTimer = setTimeout(playMelodyLoop, totalMs + 300);
 }
 
-musicToggleBtn.addEventListener("click", () => {
+function startChristmasMusic() {
+  if (musicPlaying) return;
+
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioContextClass();
@@ -232,17 +233,19 @@ musicToggleBtn.addEventListener("click", () => {
     audioCtx.resume();
   }
 
-  musicPlaying = !musicPlaying;
-  if (musicPlaying) {
-    musicIcon.textContent = "🔊";
-    musicLabel.textContent = "Mute Music";
+  // Only start the melody loop if the browser allows audio playback
+  if (audioCtx.state === "running") {
+    musicPlaying = true;
     playMelodyLoop();
-  } else {
-    musicIcon.textContent = "🔇";
-    musicLabel.textContent = "Play Music";
-    clearTimeout(melodyTimer);
   }
-});
+}
+
+// Try to auto-start music when the page loads
+window.addEventListener("load", startChristmasMusic);
+
+// Fallback: if browser blocks autoplay, start on the very first click/tap anywhere
+document.addEventListener("click", startChristmasMusic, { once: true });
+document.addEventListener("touchstart", startChristmasMusic, { once: true });
 
 // Initialize background animations on page load
 createStars();
