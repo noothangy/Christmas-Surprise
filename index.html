@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Merry Christmas, Darshana! 🎄</title>
+  <!-- Google Fonts for festive typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -34,14 +35,28 @@
     <li class="light white"></li>
   </ul>
 
-  <!-- Main Content -->
+  <!-- Music Toggle Button -->
+  <button
+    id="music-toggle"
+    class="music-btn"
+    aria-label="Toggle Christmas music"
+    aria-pressed="false"
+    title="Play or Mute Christmas Melody"
+    type="button"
+  >
+    <span id="music-icon" aria-hidden="true">🔇</span>
+    <span id="music-label">Play Music</span>
+  </button>
+
+  <!-- Main Scene -->
   <main class="scene">
+    <!-- Stage 1: Welcome Header -->
     <header class="hero-header">
       <h1 class="main-title">A Little Christmas Surprise</h1>
       <p id="instruction-text" class="subtitle">Tap the gift box to open your surprise, Darshana! ✨</p>
     </header>
 
-    <!-- Interactive Gift Box -->
+    <!-- Stage 1 & 2: Interactive Gift Box -->
     <div id="gift-stage" class="gift-stage">
       <button
         id="gift-box"
@@ -55,27 +70,58 @@
           <div class="bow-center"></div>
           <div class="lid-ribbon"></div>
         </div>
+        <div class="gift-inner-light" aria-hidden="true"></div>
         <div class="gift-body">
           <div class="body-ribbon-vertical"></div>
           <div class="body-ribbon-horizontal"></div>
         </div>
-        <div class="gift-glow"></div>
+        <div class="gift-glow" aria-hidden="true"></div>
       </button>
     </div>
 
-    <!-- Hidden Surprise Greeting Card -->
+    <!-- Stage 3, 4 & 5: Photo Reveal + Personal Christmas Wishes -->
     <section id="message-card" class="message-card" aria-live="polite" hidden>
-      <div class="card-sparkle" aria-hidden="true">✨ ⭐ ✨</div>
-      <h2 class="card-heading">A small surprise from your Secret Santa! 🎅🎁</h2>
-      <div class="card-body">
-        <p>Dear Darshana,</p>
-        <p>May this Christmas bring you endless happiness, beautiful memories, and lots of reasons to smile.</p>
-        <p>May all your dreams come true, and may your days be filled with love, laughter, and success.</p>
-        <p>Keep smiling, stay happy, and always keep shining!</p>
-        <p class="card-closing">Merry Christmas, Darshana! 🎄❤️</p>
+      <!-- Photo Container with Golden Frame & Sparkles -->
+      <div class="photo-showcase">
+        <span class="photo-sparkle sparkle-1" aria-hidden="true">✨</span>
+        <span class="photo-sparkle sparkle-2" aria-hidden="true">⭐</span>
+        <span class="photo-sparkle sparkle-3" aria-hidden="true">✨</span>
+        <span class="photo-sparkle sparkle-4" aria-hidden="true">✦</span>
+
+        <div class="photo-frame">
+          <img
+            id="surprise-photo"
+            class="surprise-photo"
+            src="images/darshana-main.jpeg"
+            alt="Special Christmas photo for Darshana"
+          />
+          <!-- Graceful fallback if images/darshana-main.jpeg is missing -->
+          <div id="photo-fallback" class="photo-fallback" hidden>
+            <span class="fallback-icon" aria-hidden="true">🎁</span>
+            <p>Add Darshana's photo at<br /><code>images/darshana-main.jpeg</code></p>
+          </div>
+        </div>
       </div>
+
+      <!-- Personal Wishes -->
+      <div class="card-text">
+        <h2 class="card-heading">Merry Christmas, Darshana! 🎄❤️</h2>
+        <div class="card-body">
+          <p class="wish-line line-1">
+            Every Christmas has its own magic, and this little surprise is made especially for you! ❤️
+          </p>
+          <p class="wish-line line-2">
+            May your days be filled with happiness, beautiful memories, endless smiles, and magical moments.
+          </p>
+          <p class="wish-line line-3 card-closing">
+            Keep smiling, keep shining, and have a wonderful Christmas! 🎅✨
+          </p>
+        </div>
+      </div>
+
+      <!-- Stage 5: Replay Button -->
       <button id="replay-btn" class="replay-btn" type="button">
-        🔄 Replay Surprise
+        Replay Surprise 🔄
       </button>
     </section>
   </main>

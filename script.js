@@ -6,19 +6,42 @@ const giftStage = document.getElementById("gift-stage");
 const messageCard = document.getElementById("message-card");
 const instructionText = document.getElementById("instruction-text");
 const replayBtn = document.getElementById("replay-btn");
+const surprisePhoto = document.getElementById("surprise-photo");
+const photoFallback = document.getElementById("photo-fallback");
 const starsContainer = document.getElementById("stars-container");
 const snowContainer = document.getElementById("snow-container");
 const confettiCanvas = document.getElementById("confetti-canvas");
 const ctx = confettiCanvas.getContext("2d");
 
+const musicToggleBtn = document.getElementById("music-toggle");
+const musicIcon = document.getElementById("music-icon");
+const musicLabel = document.getElementById("music-label");
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 let isOpened = false;
 let confettiParticles = [];
 let animationFrameId = null;
+let revealTimeoutId = null;
 
 // =========================================
-// 2. Create Twinkling Stars
+// 2. Graceful Handling for Missing Photo
+// =========================================
+surprisePhoto.addEventListener("error", () => {
+  surprisePhoto.hidden = true;
+  photoFallback.hidden = false;
+});
+
+surprisePhoto.addEventListener("load", () => {
+  surprisePhoto.hidden = false;
+  photoFallback.hidden = true;
+});
+
+// =========================================
+// 3. Create Twinkling Stars
 // =========================================
 function createStars(count = 65) {
+  const fragment = document.createDocumentFragment();
   for (let i = 0; i < count; i++) {
     const star = document.createElement("div");
     star.classList.add("star");
@@ -31,15 +54,20 @@ function createStars(count = 65) {
     star.style.setProperty("--duration", `${Math.random() * 3 + 2}s`);
     star.style.setProperty("--delay", `${Math.random() * 4}s`);
 
-    starsContainer.appendChild(star);
+    fragment.appendChild(star);
   }
+  starsContainer.appendChild(fragment);
 }
 
 // =========================================
-// 3. Create Falling Snowflakes
+// 4. Create Falling Snowflakes
 // =========================================
 function createSnowflakes(count = 45) {
+  if (prefersReducedMotion) return;
+
   const symbols = ["❄", "❅", "❆", "•"];
+  const fragment = document.createDocumentFragment();
+
   for (let i = 0; i < count; i++) {
     const flake = document.createElement("div");
     flake.classList.add("snowflake");
@@ -52,12 +80,13 @@ function createSnowflakes(count = 45) {
     flake.style.setProperty("--delay", `${Math.random() * 8}s`);
     flake.style.setProperty("--drift", `${Math.random() * 60 - 30}px`);
 
-    snowContainer.appendChild(flake);
+    fragment.appendChild(flake);
   }
+  snowContainer.appendChild(fragment);
 }
 
 // =========================================
-// 4. Confetti Burst Animation (Canvas)
+// 5. Confetti & Golden Sparkle Burst (Canvas)
 // =========================================
 function resizeCanvas() {
   confettiCanvas.width = window.innerWidth;
@@ -68,23 +97,28 @@ window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 function launchConfetti(originX, originY) {
+  if (prefersReducedMotion) return;
+
   const colors = ["#d62828", "#f5c542", "#2d8a56", "#ffffff", "#ff6b6b", "#ffe382"];
-  const particleCount = 140;
+  const particleCount = 150;
 
   for (let i = 0; i < particleCount; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 9 + 4;
+    const speed = Math.random() * 9.5 + 4;
+    const isStar = Math.random() < 0.25;
+
     confettiParticles.push({
       x: originX,
       y: originY,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 6,
-      size: Math.random() * 8 + 4,
-      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.sin(angle) * speed - 6.5,
+      size: isStar ? Math.random() * 5 + 4 : Math.random() * 8 + 4,
+      color: isStar ? "#ffe382" : colors[Math.floor(Math.random() * colors.length)],
       rotation: Math.random() * 360,
       rotationSpeed: Math.random() * 10 - 5,
-      gravity: 0.22,
+      gravity: 0.2,
       opacity: 1,
+      shape: isStar ? "star" : "rect",
     });
   }
 
@@ -93,10 +127,26 @@ function launchConfetti(originX, originY) {
   }
 }
 
+function drawStarShape(x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const angle = (i * Math.PI) / 2;
+    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+    ctx.lineTo(
+      x + Math.cos(angle + Math.PI / 4) * (radius * 0.35),
+      y + Math.sin(angle + Math.PI / 4) * (radius * 0.35)
+    );
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
 function animateConfetti() {
   ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
 
-  confettiParticles.forEach((p, index) => {
+  for (let i = confettiParticles.length - 1; i >= 0; i--) {
+    const p = confettiParticles[i];
     p.x += p.vx;
     p.y += p.vy;
     p.vy += p.gravity;
@@ -108,14 +158,20 @@ function animateConfetti() {
     ctx.translate(p.x, p.y);
     ctx.rotate((p.rotation * Math.PI) / 180);
     ctx.globalAlpha = Math.max(p.opacity, 0);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+
+    if (p.shape === "star") {
+      drawStarShape(0, 0, p.size, p.color);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+    }
+
     ctx.restore();
 
     if (p.opacity <= 0 || p.y > confettiCanvas.height + 20) {
-      confettiParticles.splice(index, 1);
+      confettiParticles.splice(i, 1);
     }
-  });
+  }
 
   if (confettiParticles.length > 0) {
     animationFrameId = requestAnimationFrame(animateConfetti);
@@ -126,16 +182,13 @@ function animateConfetti() {
 }
 
 // =========================================
-// 5. Open & Replay Gift Box Interactions
+// 6. Stage Transitions: Open & Replay Gift
 // =========================================
 function openGift() {
   if (isOpened) return;
   isOpened = true;
 
-  // Ensure music starts when clicking the gift box (fallback for browser autoplay rules)
-  startChristmasMusic();
-
-  // Calculate center of gift box for confetti burst
+  // Measure gift box center for confetti origin
   const rect = giftBox.getBoundingClientRect();
   const originX = rect.left + rect.width / 2;
   const originY = rect.top + rect.height / 2;
@@ -144,41 +197,43 @@ function openGift() {
   giftBox.classList.add("opened");
   instructionText.style.opacity = "0";
 
-  // Burst confetti
+  // Trigger golden particles, stars & confetti burst
   launchConfetti(originX, originY);
 
-  // Hide gift stage and reveal greeting card smoothly
-  setTimeout(() => {
+  // Smoothly transition from gift box to Photo Reveal card
+  clearTimeout(revealTimeoutId);
+  const delay = prefersReducedMotion ? 50 : 750;
+
+  revealTimeoutId = setTimeout(() => {
     giftStage.style.display = "none";
     messageCard.hidden = false;
-    // Allow browser to paint hidden=false before adding visible class
     requestAnimationFrame(() => {
       messageCard.classList.add("visible");
     });
-  }, 650);
+  }, delay);
 }
 
 function replaySurprise() {
   isOpened = false;
+  clearTimeout(revealTimeoutId);
 
-  // Hide message card
   messageCard.classList.remove("visible");
-  setTimeout(() => {
-    messageCard.hidden = true;
 
-    // Reset and show gift box
+  const delay = prefersReducedMotion ? 20 : 350;
+  revealTimeoutId = setTimeout(() => {
+    messageCard.hidden = true;
     giftStage.style.display = "flex";
     giftBox.classList.remove("opened");
     giftBox.classList.add("wiggling");
     instructionText.style.opacity = "1";
-  }, 350);
+  }, delay);
 }
 
 giftBox.addEventListener("click", openGift);
 replayBtn.addEventListener("click", replaySurprise);
 
 // =========================================
-// 6. Default Auto-Playing Christmas Melody (Web Audio API)
+// 7. Background Music Toggle (Web Audio API)
 // =========================================
 let audioCtx = null;
 let musicPlaying = false;
@@ -221,9 +276,7 @@ function playMelodyLoop() {
   melodyTimer = setTimeout(playMelodyLoop, totalMs + 300);
 }
 
-function startChristmasMusic() {
-  if (musicPlaying) return;
-
+musicToggleBtn.addEventListener("click", () => {
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioContextClass();
@@ -233,20 +286,22 @@ function startChristmasMusic() {
     audioCtx.resume();
   }
 
-  // Only start the melody loop if the browser allows audio playback
-  if (audioCtx.state === "running") {
-    musicPlaying = true;
+  musicPlaying = !musicPlaying;
+  musicToggleBtn.setAttribute("aria-pressed", String(musicPlaying));
+
+  if (musicPlaying) {
+    musicIcon.textContent = "🔊";
+    musicLabel.textContent = "Mute Music";
     playMelodyLoop();
+  } else {
+    musicIcon.textContent = "🔇";
+    musicLabel.textContent = "Play Music";
+    clearTimeout(melodyTimer);
   }
-}
+});
 
-// Try to auto-start music when the page loads
-window.addEventListener("load", startChristmasMusic);
-
-// Fallback: if browser blocks autoplay, start on the very first click/tap anywhere
-document.addEventListener("click", startChristmasMusic, { once: true });
-document.addEventListener("touchstart", startChristmasMusic, { once: true });
-
-// Initialize background animations on page load
+// =========================================
+// 8. Initialize Background Animations
+// =========================================
 createStars();
 createSnowflakes();
