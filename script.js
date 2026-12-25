@@ -238,42 +238,72 @@ giftBox.addEventListener("click", openGift);
 replayBtn.addEventListener("click", replaySurprise);
 
 // =========================================
-// 7. Background Music Toggle (Custom Audio File)
+// 7. Background Music Toggle (Web Audio API)
 // =========================================
-const bgMusic = document.getElementById("bg-music");
-if (bgMusic) {
-  bgMusic.volume = 0.6;
+let audioCtx = null;
+let musicPlaying = false;
+let melodyTimer = null;
+
+// Jingle Bells chorus notes (frequency in Hz, duration in seconds)
+const jingleBells = [
+  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+  [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+  [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+  [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.15], [659.25, 0.15],
+  [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5]
+];
+
+function playMelodyLoop() {
+  if (!musicPlaying || !audioCtx) return;
+
+  let currentTime = audioCtx.currentTime;
+  jingleBells.forEach(([freq, dur]) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, currentTime);
+
+    gain.gain.setValueAtTime(0.08, currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, currentTime + dur);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(currentTime);
+    osc.stop(currentTime + dur);
+
+    currentTime += dur + 0.04;
+  });
+
+  const totalMs = (currentTime - audioCtx.currentTime) * 1000;
+  melodyTimer = setTimeout(playMelodyLoop, totalMs + 300);
 }
 
-let musicPlaying = false;
-
 function startMusic() {
-  if (!bgMusic) return;
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+  }
 
-  bgMusic
-    .play()
-    .then(() => {
-      musicPlaying = true;
-      musicToggleBtn.setAttribute("aria-pressed", "true");
-      musicIcon.textContent = "🔊";
-      musicLabel.textContent = "Mute Music";
-    })
-    .catch((err) => {
-      console.error("Audio play failed:", err);
-      musicPlaying = false;
-      musicToggleBtn.setAttribute("aria-pressed", "false");
-      musicIcon.textContent = "🔇";
-      musicLabel.textContent = "Audio Error";
-    });
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+
+  musicPlaying = true;
+  musicToggleBtn.setAttribute("aria-pressed", "true");
+  musicIcon.textContent = "🔊";
+  musicLabel.textContent = "Mute Music";
+  playMelodyLoop();
 }
 
 function pauseMusic() {
-  if (!bgMusic) return;
-  bgMusic.pause();
   musicPlaying = false;
   musicToggleBtn.setAttribute("aria-pressed", "false");
   musicIcon.textContent = "🔇";
   musicLabel.textContent = "Play Music";
+  clearTimeout(melodyTimer);
 }
 
 musicToggleBtn.addEventListener("click", () => {
